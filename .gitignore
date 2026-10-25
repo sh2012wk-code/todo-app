@@ -1,0 +1,18 @@
+# SQLiteのデータベースとバックアップ
+todos.db
+todos.db.backup
+todos.db-*
+
+# Node.jsの依存パッケージ
+node_modules/
+
+# 環境変数などの設定ファイル
+.env
+.env.*
+!.env.example
+
+# macOSが自動生成するファイル
+.DS_Store
+
+# 一時的なテストファイル
+db-test.js

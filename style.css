@@ -1,0 +1,131 @@
+@charset "UTF-8";
+
+body {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+#todo-error {
+  color: red;
+  display: none;
+}
+
+#todo-error.is-visible {
+  display: block;
+}
+
+.edit-button {
+  background-color: #f59e0b;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.edit-button:hover {
+  background-color: #d97706;
+}
+
+.delete-button {
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.delete-button:hover {
+  background-color: #dc2626;
+}
+
+#add-button {
+  background-color: #2a6af4;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+#add-button:hover {
+  background-color: #309ac8;
+}
+
+/* Todo一覧全体 */
+#todo-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+/* Todo一覧の各項目 */
+#todo-list li {
+  background-color: #f9fafb;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.todo-title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#todo-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+#todo-input:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+
+  .todo-title.is-completed {
+    text-decoration: line-through;
+    color: #9ca3af;
+  }
+
+/* 画面幅が480px以下の場合 */
+@media (max-width: 480px) {
+
+  #todo-list li {
+    flex-wrap: wrap;
+  }
+
+  .todo-title {
+    flex-basis: 100%;
+  }
+
+  .edit-button {
+    margin-left: 0;
+  }
+  .edit-button,
+  .delete-button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+    .delete-button {
+    margin-left: auto;
+  }
+}
