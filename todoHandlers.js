@@ -22,11 +22,18 @@ function isInvalidRequestBody(data) {
     Array.isArray(data)
   );
 }
-
+// タイトルが不正かチェック
 const {
   isInvalidTitle,
   MAX_TITLE_LENGTH
 } = require("./todoValidation");
+
+// 不正なリクエストボディのエラーレスポンス
+function sendInvalidRequestBodyError(res, sendJson) {
+  sendJson(res, 400, {
+    error: "Request body must be an object"
+  });
+}
 
 // HTTPリクエストボディを取得する
 function readRequestBody(req, callback) {
@@ -74,9 +81,7 @@ function getTodos(res, db, sendJson) {
 function createTodo(req, res, db, sendJson) {
   readJsonBody(req, res, sendJson, (data) => {
     if (isInvalidRequestBody(data)) {
-      sendJson(res, 400, {
-        error: "Request body must be an object"
-      });
+      sendInvalidRequestBodyError(res, sendJson);
       return;
     }
 
@@ -103,9 +108,7 @@ function updateTodo(req, res, db, sendJson) {
 
     readJsonBody(req, res, sendJson, (data) => {
       if (isInvalidRequestBody(data)) {
-        sendJson(res, 400, {
-          error: "Request body must be an object"
-        });
+        sendInvalidRequestBodyError(res, sendJson);
         return;
       }
 
@@ -155,9 +158,7 @@ function updateTodoCompleted(req, res, db, sendJson) {
 
   readJsonBody(req, res, sendJson, (data) => {
     if (isInvalidRequestBody(data)) {
-      sendJson(res, 400, {
-        error: "Request body must be a JSON object"
-      });
+      sendInvalidRequestBodyError(res, sendJson);
       return;
     }
 
