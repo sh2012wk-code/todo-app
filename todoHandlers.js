@@ -38,6 +38,7 @@ function sendInvalidRequestBodyError(res, sendJson) {
 // HTTPリクエストボディを取得する
 function readRequestBody(req, callback) {
   let body = "";
+  let hasError = false;
 
   req.setEncoding("utf8");
 
@@ -45,7 +46,16 @@ function readRequestBody(req, callback) {
     body += chunk;
   });
 
+  req.on("error", (error) => {
+    hasError = true;
+    console.error("リクエストの受信エラー:", error.message);
+  });
+
   req.on("end", () => {
+    if (hasError) {
+      return;
+    }
+
     callback(body);
   });
 }
