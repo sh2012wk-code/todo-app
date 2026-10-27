@@ -43,6 +43,26 @@ function readRequestBody(req, callback) {
   });
 }
 
+// リクエストボディをJSONに変換する
+function readJsonBody(req, res, sendJson, callback) {
+  readRequestBody(req, (body) => {
+    let data;
+
+    try {
+      data = JSON.parse(body);
+    } catch {
+      sendJson(res, 400, {
+        error: "Invalid JSON"
+      });
+      return;
+    }
+
+    callback(data);
+  });
+}
+
+//　↑ 共通関数
+
 // GETの処理
 function getTodos(res, db, sendJson) {
   const todosFromDb = getAllTodos(db);
@@ -52,18 +72,8 @@ function getTodos(res, db, sendJson) {
 
 // POST処理
 function createTodo(req, res, db, sendJson) {
-  readRequestBody(req, (body) => {
-    let data;
-
-    try {
-      data = JSON.parse(body);  
-    } catch (error) {
-      sendJson(res, 400, {  
-        error: "Invalid JSON"
-      });
-      return;
-    }
-    if (isInvalidRequestBody(data)) { 
+  readJsonBody(req, res, sendJson, (data) => {
+    if (isInvalidRequestBody(data)) {
       sendJson(res, 400, {
         error: "Request body must be an object"
       });
@@ -91,18 +101,7 @@ function createTodo(req, res, db, sendJson) {
 function updateTodo(req, res, db, sendJson) {
   const id = Number(req.url.split("/").pop());
 
-    readRequestBody(req, (body) => {  //bodyを取得 => 呼び出し元の処理
-      let data;
-
-      try {
-      data = JSON.parse(body);
-      } catch (error) {
-        sendJson(res, 400, {
-          error: "Invalid JSON"
-        });
-        return;
-      }
-
+    readJsonBody(req, res, sendJson, (data) => {
       if (isInvalidRequestBody(data)) {
         sendJson(res, 400, {
           error: "Request body must be an object"
@@ -150,20 +149,11 @@ function deleteTodo(req, res, db, sendJson) {
   res.end();
 }
 
-// Todoの完了状態を更新する
+// PATCH処理
 function updateTodoCompleted(req, res, db, sendJson) {
   const id = Number(req.url.split("/")[3]);
 
-  readRequestBody(req, (body) => {
-    let data;
-
-    try {
-      data = JSON.parse(body);
-    } catch {
-      sendJson(res, 400, { error: "Invalid JSON" });
-      return;
-    }
-
+  readJsonBody(req, res, sendJson, (data) => {
     if (isInvalidRequestBody(data)) {
       sendJson(res, 400, {
         error: "Request body must be a JSON object"
