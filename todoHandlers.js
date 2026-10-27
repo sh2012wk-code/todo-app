@@ -14,6 +14,15 @@ function sendInvalidTitleError(res, sendJson) {
   });
 }
 
+// リクエストボディが正しいオブジェクト形式かチェック
+function isInvalidRequestBody(data) {
+  return (
+    data === null ||
+    typeof data !== "object" ||
+    Array.isArray(data)
+  );
+}
+
 const {
   isInvalidTitle,
   MAX_TITLE_LENGTH
@@ -54,11 +63,7 @@ function createTodo(req, res, db, sendJson) {
       });
       return;
     }
-    if (
-      data === null ||
-      typeof data !== "object" ||
-      Array.isArray(data)
-    ) {
+    if (isInvalidRequestBody(data)) { 
       sendJson(res, 400, {
         error: "Request body must be an object"
       });
@@ -98,11 +103,7 @@ function updateTodo(req, res, db, sendJson) {
         return;
       }
 
-      if (
-        data === null ||
-        typeof data !== "object" ||
-        Array.isArray(data)
-      ) {
+      if (isInvalidRequestBody(data)) {
         sendJson(res, 400, {
           error: "Request body must be an object"
         });
@@ -163,15 +164,12 @@ function updateTodoCompleted(req, res, db, sendJson) {
       return;
     }
 
-    if (  //データ型確認
-      data ===null ||
-      typeof data !== "object" ||
-      Array.isArray(data)
-    ) {sendJson(res,400, {
+    if (isInvalidRequestBody(data)) {
+      sendJson(res, 400, {
         error: "Request body must be a JSON object"
-    })
-    return;
-  }
+      });
+      return;
+    }
 
     if (typeof data.completed !== "boolean") {  //真偽値判定
       sendJson(res, 400, {
