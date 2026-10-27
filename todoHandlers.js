@@ -142,6 +142,16 @@ function updateTodoCompleted(req, res, db, sendJson) {
       return;
     }
 
+    if (
+      data ===null ||
+      typeof data !== "object" ||
+      Array.isArray(data)
+    ) {sendJson(res,400, {
+        error: "Request body must be a JSON object"
+    })
+    return;
+  }
+
     if (typeof data.completed !== "boolean") {  //真偽値判定
       sendJson(res, 400, {
         error: "completed must be a boolean"
