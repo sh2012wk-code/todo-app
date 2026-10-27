@@ -54,6 +54,16 @@ function createTodo(req, res, db, sendJson) {
       });
       return;
     }
+    if (
+      data === null ||
+      typeof data !== "object" ||
+      Array.isArray(data)
+    ) {
+      sendJson(res, 400, {
+        error: "Request body must be an object"
+      });
+      return;
+    }
 
     if (isInvalidTitle(data.title)) {
       sendInvalidTitleError(res, sendJson);
@@ -80,10 +90,21 @@ function updateTodo(req, res, db, sendJson) {
       let data;
 
       try {
-  data = JSON.parse(body);
+      data = JSON.parse(body);
       } catch (error) {
         sendJson(res, 400, {
           error: "Invalid JSON"
+        });
+        return;
+      }
+
+      if (
+        data === null ||
+        typeof data !== "object" ||
+        Array.isArray(data)
+      ) {
+        sendJson(res, 400, {
+          error: "Request body must be an object"
         });
         return;
       }
@@ -142,7 +163,7 @@ function updateTodoCompleted(req, res, db, sendJson) {
       return;
     }
 
-    if (
+    if (  //データ型確認
       data ===null ||
       typeof data !== "object" ||
       Array.isArray(data)
