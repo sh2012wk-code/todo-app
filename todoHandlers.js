@@ -35,7 +35,6 @@ function sendInvalidRequestBodyError(res, sendJson) {
   });
 }
 
-
 const MAX_BODY_SIZE = 10 * 1024;  //最大サイズ10KB
 
 // HTTPリクエストボディを取得する
@@ -96,15 +95,27 @@ function readJsonBody(req, res, sendJson, callback) {
     }
 
     callback(data);
-    
+
   }, () => {
    if (!res.destroyed && !res.writableEnded) {
     sendJson(res, 413, { error: "Request body too large" });
     }
   });
 }
+// IDが不正かチェック
+function isInvalidTodoId(id) {
+  return !Number.isSafeInteger(id) || id <= 0; // 安全な整数でない、または0以下のIDは不正
+}
 
+function parseTodoId(rawId) {
+  if (!/^[1-9][0-9]*$/.test(rawId)) {  // 先頭が0で始まる場合や数字以外の文字が含まれる場合は不正
+    return NaN;
+  }
+
+  return Number(rawId);
+}
 //　↑ 共通関数
+
 
 // GETの処理
 function getTodos(res, db, sendJson) {
@@ -140,7 +151,12 @@ function createTodo(req, res, db, sendJson) {
 
 // PUT処理
 function updateTodo(req, res, db, sendJson) {
-  const id = Number(req.url.split("/").pop());
+  const id = parseTodoId(req.url.split("/").pop());
+
+    if (isInvalidTodoId(id)) {
+      sendJson(res, 400, { error: "Invalid Todo ID" });  //不正なIDの場合は400エラーを返す
+      return;
+    }
 
     readJsonBody(req, res, sendJson, (data) => {
       if (isInvalidRequestBody(data)) {
@@ -173,7 +189,15 @@ function updateTodo(req, res, db, sendJson) {
 
 // DELETE処理
 function deleteTodo(req, res, db, sendJson) {
-  const id = Number(req.url.split("/").pop());
+  const id = parseTodoId(req.url.split("/").pop());
+
+  if (isInvalidTodoId(id)) {
+    sendJson(res, 400, {
+      error: "Invalid todo ID"
+    });
+    return;
+  }
+
 
   const changes = deleteTodoFromDb(db, id);
 
@@ -190,8 +214,13 @@ function deleteTodo(req, res, db, sendJson) {
 
 // PATCH処理
 function updateTodoCompleted(req, res, db, sendJson) {
-  const id = Number(req.url.split("/")[3]);
+  const id = parseTodoId(req.url.split("/")[3]);
 
+  if (isInvalidTodoId(id)) {
+    sendJson(res, 400, { error: "Invalid Todo ID" }); //不正なIDの場合は400エラーを返す
+    return;
+  }
+  // PATCHリクエストのボディを読み込む(JSON解析)
   readJsonBody(req, res, sendJson, (data) => {
     if (isInvalidRequestBody(data)) {
       sendInvalidRequestBodyError(res, sendJson);
