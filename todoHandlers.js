@@ -35,17 +35,30 @@ function sendInvalidRequestBodyError(res, sendJson) {
   });
 }
 
+
+const MAX_BODY_SIZE = 10 * 1024;  //最大サイズ10KB
+
 // HTTPリクエストボディを取得する
-function readRequestBody(req, callback) {
+function readRequestBody(req, callback, onTooLarge) {
   let body = "";
   let hasError = false;
+  let bodySize = 0;
 
   req.setEncoding("utf8");
 
+  // データを受信したときの処理
   req.on("data", (chunk) => {
+    const chunkSize = Buffer.byteLength(chunk, "utf8");  //受信したchunkのサイズを取得
+    bodySize += chunkSize;  // 受信したデータのサイズを加算
+    if (bodySize > MAX_BODY_SIZE) {
+      hasError = true;
+      onTooLarge();
+      return;
+    }
     body += chunk;
   });
 
+  // データの受信が完了したときの処理
   req.on("end", () => {
     if (hasError) {  //errの場合はcallbackを呼ばない
       return;
@@ -53,21 +66,19 @@ function readRequestBody(req, callback) {
     callback(body);
   });
 
+  // エラーが発生したときの処理
   req.on("error", (error) => {
     hasError = true;
     console.error("リクエストの受信エラー:", error.message);
   });
-  
+
+  // クライアントが接続を切断したときの処理
   req.on("close", () => {
     if (!req.complete && !hasError) { 
       hasError = true;
       console.error("リクエストが途中で切断されました");
     }
   })
-
-
-
-
 }
 
 // リクエストボディをJSONに変換する
@@ -85,6 +96,11 @@ function readJsonBody(req, res, sendJson, callback) {
     }
 
     callback(data);
+    
+  }, () => {
+   if (!res.destroyed && !res.writableEnded) {
+    sendJson(res, 413, { error: "Request body too large" });
+    }
   });
 }
 
