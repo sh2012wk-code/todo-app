@@ -46,18 +46,28 @@ function readRequestBody(req, callback) {
     body += chunk;
   });
 
+  req.on("end", () => {
+    if (hasError) {  //errの場合はcallbackを呼ばない
+      return;
+    }
+    callback(body);
+  });
+
   req.on("error", (error) => {
     hasError = true;
     console.error("リクエストの受信エラー:", error.message);
   });
-
-  req.on("end", () => {
-    if (hasError) {
-      return;
+  
+  req.on("close", () => {
+    if (!req.complete && !hasError) { 
+      hasError = true;
+      console.error("リクエストが途中で切断されました");
     }
+  })
 
-    callback(body);
-  });
+
+
+
 }
 
 // リクエストボディをJSONに変換する
