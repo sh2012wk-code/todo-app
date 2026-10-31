@@ -119,9 +119,20 @@ function parseTodoId(rawId) {
 
 // GETの処理
 function getTodos(res, db, sendJson) {
-  const todosFromDb = getAllTodos(db);
+  let todos;
 
-  sendJson(res, 200, todosFromDb);
+  try {
+    todos = getAllTodos(db); //DBからTodo一覧を取得
+  } catch (error) {
+    console.error("Todo一覧の取得に失敗しました:", error);
+
+    sendJson(res, 500, {  
+      error: "Internal server error"
+    });
+    return;
+  }
+
+  sendJson(res, 200, todos);
 }
 
 // POST処理
@@ -138,12 +149,20 @@ function createTodo(req, res, db, sendJson) {
     }
 
     const title = data.title.trim();
-    const id = insertTodo(db, title);
+    let id;
 
-    const newTodo = {
-      id: id,
-      title: title
-    };
+    try {
+      id = insertTodo(db, title);  //DBにTodoを登録し、生成されたIDを取得
+    } catch (error) {
+      console.error("Todoの登録に失敗しました:", error);
+    
+      sendJson(res, 500, {
+        error: "Internal server error"
+      });
+      return;
+    }
+
+    sendJson(res, 201, { id, title });
 
     sendJson(res, 201, newTodo);
   });
@@ -171,7 +190,18 @@ function updateTodo(req, res, db, sendJson) {
     
     const title = data.title.trim();
 
-    const changes = updateTodoInDb(db, id, title);
+    let changes;
+
+    try {
+      changes = updateTodoInDb(db, id, title);
+    } catch (error) {
+      console.error("Todoの更新に失敗しました:", error);
+    
+      sendJson(res, 500, {
+        error: "Internal server error"
+      });
+      return;
+    }
 
     if (changes === 0) {
       sendJson(res, 404, {
@@ -198,8 +228,18 @@ function deleteTodo(req, res, db, sendJson) {
     return;
   }
 
+  let changes;
 
-  const changes = deleteTodoFromDb(db, id);
+  try {
+    changes = deleteTodoFromDb(db, id);
+  } catch (error) {
+    console.error("Todoの削除に失敗しました:", error);
+  
+    sendJson(res, 500, {
+      error: "Internal server error"
+    });
+    return;
+  }
 
   if (changes === 0) {
     sendJson(res, 404, {
@@ -234,11 +274,18 @@ function updateTodoCompleted(req, res, db, sendJson) {
       return;
     }
 
-    const changes = updateTodoCompletedInDb(
-      db,
-      id,
-      data.completed
-    );
+    let changes;
+
+    try {
+      changes = updateTodoCompletedInDb(db, id, data.completed);
+    } catch (error) {
+      console.error("Todoの完了状態の更新に失敗しました:", error);
+    
+      sendJson(res, 500, {
+        error: "Internal server error"
+      });
+      return;
+    }
 
     if (changes === 0) {
       sendJson(res, 404, { error: "Todo not found" });
