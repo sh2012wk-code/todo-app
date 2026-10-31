@@ -16,3 +16,6 @@ node_modules/
 
 # 一時的なテストファイル
 db-test.js
+
+# Viteのビルド出力
+dist/
