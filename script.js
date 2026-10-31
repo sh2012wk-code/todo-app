@@ -42,10 +42,13 @@ async function loadTodos() {
   try {
     const response = await fetch("http://localhost:3000/api/todos");
     if (!response.ok) {
-      const message = await response.text();
-      console.log(message);
-      return;
-    }
+    const message = await response.text();
+
+    console.log(message);
+
+    showError("Todo一覧の取得に失敗しました");
+    return;
+  }
 
 // サーバーから取得したTODOをリストに表示する
     const data = await response.json();
@@ -137,6 +140,7 @@ checkbox.addEventListener("change", async () => {
 // 編集ボタンにclassListを追加する
   editButton.classList.add("edit-button");
 
+
 editButton.addEventListener("click", async () => {
   const newTitle = prompt(
     "新しいTodoを入力してください",
@@ -149,61 +153,76 @@ editButton.addEventListener("click", async () => {
 
   const title = newTitle.trim();
 
-// 共通関数で入力チェック
   const validationError = validateTitle(title);
-  
+
   if (validationError !== null) {
     showError(validationError);
     return;
   }
 
-// サーバーにPUTリクエストを送信してTodoを更新する
-  const response = await fetch(
-    `http://localhost:3000/api/todos/${todo.id}`,
-    {
-      method: "PUT",
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
-      body: JSON.stringify({
-        title: title
-      })
-    }
-  );
-
-  if (!response.ok) {
-    const errorData = await response.json();
-    showError(errorData.error || "Todoの更新に失敗しました");
-    return;
-  }
-  await loadTodos();
-});
-
-// 削除ボタンを作成する
-  const deleteButton = document.createElement("button");
-  deleteButton.textContent = "削除";
-// 削除ボタンにclassListを追加する
-  deleteButton.classList.add("delete-button");
-
-    deleteButton.addEventListener("click", async () => {
-
+  // ここからtry...catchを追加
+  try {
     const response = await fetch(
       `http://localhost:3000/api/todos/${todo.id}`,
       {
-        method: "DELETE"
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title: title
+        })
       }
     );
 
     if (!response.ok) {
       const errorData = await response.json();
-      showError(errorData.error || "Todoの削除に失敗しました");
+      showError(errorData.error || "Todoの更新に失敗しました");
       return;
     }
 
+    clearError();
     await loadTodos();
+
+  } catch (error) {
+    console.error("Todoの更新に失敗:", error);
+    showError("サーバーとの通信、または応答の処理に失敗しました");
+  }
+});
+
+
+// 削除ボタンを作成する
+const deleteButton = document.createElement("button");
+  deleteButton.textContent = "削除";
+// 削除ボタンにclassListを追加する
+  deleteButton.classList.add("delete-button");
+
+
+  deleteButton.addEventListener("click", async () => {
+
+    try {
+      const response = await fetch(
+        `http://localhost:3000/api/todos/${todo.id}`,
+        {
+          method: "DELETE"
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();// エラーメッセージを取得
+        showError(errorData.error || "Todoの削除に失敗しました");
+        return;
+      }
+
+      clearError();
+      await loadTodos();
+
+    } catch (error) {
+      console.error("Todoの削除に失敗:", error);
+      showError("サーバーとの通信、または応答の処理に失敗しました");
+    }
   });
+
 
   li.appendChild(checkbox);
   li.appendChild(titleSpan);

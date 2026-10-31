@@ -132,7 +132,7 @@ function getTodos(res, db, sendJson) {
     return;
   }
 
-  sendJson(res, 200, todos);
+  sendJson(res, 200, todos); 
 }
 
 // POST処理
@@ -163,8 +163,6 @@ function createTodo(req, res, db, sendJson) {
     }
 
     sendJson(res, 201, { id, title });
-
-    sendJson(res, 201, newTodo);
   });
 }
 
