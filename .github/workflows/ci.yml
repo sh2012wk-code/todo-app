@@ -6,9 +6,22 @@ on:
     branches: [main]
 
 jobs:
-  hello:
+  syntax-check:
     runs-on: ubuntu-latest
 
     steps:
-      - name: メッセージを表示
-        run: echo "GitHub Actionsの実行に成功しました！"
+      - name: ソースコードを取得
+        uses: actions/checkout@v7
+
+      - name: Node.jsを準備
+        uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: JavaScriptの構文チェック
+        run: |
+          node --check script.js
+          node --check server.js
+          node --check todoHandlers.js
+          node --check todoRepository.js
+          node --check todoValidation.js
