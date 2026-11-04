@@ -1,0 +1,14 @@
+
+name: Todo CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: メッセージを表示
+        run: echo "GitHub Actionsの実行に成功しました！"
