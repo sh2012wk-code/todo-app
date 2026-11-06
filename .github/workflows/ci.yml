@@ -25,3 +25,10 @@ jobs:
           node --check todoHandlers.js
           node --check todoRepository.js
           node --check todoValidation.js
+      
+      - name: 依存パッケージをインストール
+        run: npm ci
+
+      - name: Viteをビルド
+        run: npm run build
+
