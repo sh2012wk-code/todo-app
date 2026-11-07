@@ -29,6 +29,9 @@ jobs:
       - name: 依存パッケージをインストール
         run: npm ci
 
+      - name: 自動テストを実行
+        run: npm test
+        
       - name: Viteをビルド
         run: npm run build
 
