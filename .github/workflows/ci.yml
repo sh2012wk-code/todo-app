@@ -3,7 +3,7 @@ name: Todo CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ci-test/**"]
 
 jobs:
   syntax-check:
@@ -31,7 +31,7 @@ jobs:
 
       - name: 自動テストを実行
         run: npm test
-        
+
       - name: Viteをビルド
         run: npm run build
 
