@@ -8,7 +8,6 @@ function isInvalidTitle(title) {
     title.trim().length > MAX_TITLE_LENGTH
   );
 }
-const syntaxErrorTest = ;
 
 module.exports = {
   isInvalidTitle,
