@@ -1,3 +1,5 @@
+const API_BASE_URL = "/api/todos";
+
 const input = document.getElementById("todo-input");
 const button = document.getElementById("add-button");
 const list = document.getElementById("todo-list");
@@ -40,7 +42,7 @@ const MAX_TITLE_LENGTH = 50;
 async function loadTodos() {
 
   try {
-    const response = await fetch("http://localhost:3000/api/todos");
+    const response = await fetch(`${API_BASE_URL}`);
     if (!response.ok) {
     const message = await response.text();
 
@@ -85,9 +87,7 @@ checkbox.addEventListener("change", async () => {
   checkbox.disabled = true;  //PATCHリクエスト中はチェックボックスを無効化する
 
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/todos/${todo.id}/completed`,
-      {
+    const response = await fetch(`${API_BASE_URL}/${todo.id}/completed`,{
         method: "PATCH",
         headers: {
           "Content-Type": "application/json"
@@ -162,9 +162,7 @@ editButton.addEventListener("click", async () => {
 
   // ここからtry...catchを追加
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/todos/${todo.id}`,
-      {
+    const response = await fetch(`${API_BASE_URL}/${todo.id}`,{
         method: "PUT",
         headers: {
           "Content-Type": "application/json"
@@ -201,9 +199,7 @@ const deleteButton = document.createElement("button");
   deleteButton.addEventListener("click", async () => {
 
     try {
-      const response = await fetch(
-        `http://localhost:3000/api/todos/${todo.id}`,
-        {
+      const response = await fetch(`${API_BASE_URL}/${todo.id}`,{
           method: "DELETE"
         }
       );
@@ -255,7 +251,7 @@ button.addEventListener("click", async () => {
   }
 
   try {
-   const response = await fetch("http://localhost:3000/api/todos", {
+   const response = await fetch(`${API_BASE_URL}`, {
     method: "POST",
 
     headers: {
