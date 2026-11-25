@@ -95,7 +95,35 @@ npm run preview
 
 APIサーバーも起動した状態で、表示されたURL（通常は `http://localhost:4173/`）を開きます。プレビューはローカルでの確認用です。
 
+## 開発・デプロイ構成
 
+### 開発環境と本番環境の違い
+
+開発時はViteの開発サーバーを使用し、APIリクエストをプロキシ機能によってNode.jsへ転送します。
+
+本番環境では、Viteでビルドした `dist/` 内のHTML・CSS・JavaScriptをNode.jsから配信します。
+
+この構成により、開発時はViteによる開発効率の向上を図り、本番環境ではNode.jsの単一サーバーでフロントエンドとAPIを提供できるようにしました。
+
+また、APIの接続先を `/api/todos` という相対URLに統一することで、開発環境と本番環境で接続先を書き換える必要がない構成にしています。
+
+### SQLiteの永続化
+
+Railwayでは、再デプロイ後もTodoデータを保持するため、Volumeを `/data` にマウントし、SQLiteのデータベースを `/data/todos.db` に保存しています。
+
+また、初回デプロイ時に `no such table: todos` というエラーが発生したため、Node.js起動時に `CREATE TABLE IF NOT EXISTS` を実行し、必要なテーブルを自動作成する仕組みを追加しました。
+
+### Railwayでの動作確認
+
+以下の項目について、正常動作を確認しました。
+
+- Node.jsからHTML・CSS・JavaScriptを配信
+- Todoの取得・追加・編集・完了切り替え・削除
+- SQLiteへのデータ保存
+- 再デプロイ後のTodoデータ保持
+- GitHub Actionsによる構文チェック・自動テスト・ビルド
+
+※ Railwayは学習・動作確認のために使用しており、現在は稼働を停止しています。
 
 ## API仕様
 
