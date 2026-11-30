@@ -7,21 +7,14 @@ const DIST_DIR = path.join(__dirname, "dist");
 
 // sqlite3のDatabaseSyncをインポートする
 const { DatabaseSync } = require("node:sqlite");
+const { initializeDatabase } = require("./dbInit");
 
 const DB_DIR = process.env.RAILWAY_VOLUME_MOUNT_PATH || __dirname;
 const DB_PATH = path.join(DB_DIR, "todos.db");
 
 const db = new DatabaseSync(DB_PATH);
-
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS todos (
-    id INTEGER PRIMARY KEY,
-    title TEXT NOT NULL,
-    completed INTEGER NOT NULL DEFAULT 0
-  );
-`);
-
+// データベースの初期化
+initializeDatabase(db);
 
 // todoHandlers.jsからgetTodos関数をインポートする
 const { getTodos,
