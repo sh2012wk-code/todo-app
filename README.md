@@ -40,6 +40,11 @@ Todoの追加・一覧表示・編集・削除・完了状態の切り替えに�
 - npm
 - Git / GitHub
 
+### テスト・CI
+- Node.js標準のテストランナー（node:test）
+- Node.js標準のアサーションモジュール（node:assert/strict）
+- GitHub Actions
+
 ## 起動方法
 
 ### 必要な環境
@@ -175,7 +180,7 @@ APIでエラーが発生した場合、HTTPステータスコードとエラー�
 | ステータス | 内容 |
 |---|---|
 | 400 Bad Request | JSONの形式が不正、または入力値が不正 |
-| 404 Not Found | 指定したTodoが存在しない |
+| 404 Not Found | 指定したTodoまたはエンドポイントが存在しない |
 | 413 Payload Too Large | リクエストボディがサイズ上限を超えた |
 | 500 Internal Server Error | データベース操作などで内部エラーが発生した |
 
@@ -218,10 +223,56 @@ APIでエラーが発生した場合、HTTPステータスコードとエラー�
 Todoのタイトルは1〜50文字で指定します。
 
 
+## テスト
+
+Node.js標準のテストランナー（node:test）と
+アサーションライブラリ（node:assert/strict）を使用し、
+単体テストおよびAPI結合テストを実装しています。
+
+### テスト構成
+
+| テストファイル | 検証内容 | 件数 |
+|---|---|---:|
+| todoValidation.test.js | 入力バリデーション | 5 |
+| dbInit.test.js | DB初期化処理 | 2 |
+| todoRepository.test.js | DB操作・CRUD処理 | 10 |
+| todoApi.test.js | HTTPサーバー・APIの正常系および異常系 | 17 |
+| 合計 | | 34 |
+
+### テスト環境
+
+- SQLiteのインメモリDBを使用
+- テストごとに独立したDBを生成
+- API結合テストではテスト専用HTTPサーバーを起動
+- DB初期化・サーバー起動・終了処理・初期データ登録を共通化
+- finallyによるリソースの解放
+
+実際のアプリケーションで使用するDBに影響を与えず、
+テストを実行できる構成としています。
+
+### テスト実行方法
+
+全テストを実行する場合：
+
+```bash
+npm test
+```
+
+API結合テストのみを実行する場合：
+
+```bash
+node --test todoApi.test.js
+```
+
+
 ## 開発目的
+
+## 開発目的
+
 JavaScript・Node.jsを使ったWebアプリケーション開発の学習を目的として制作しました。
 
-HTTP通信、REST API、データベース操作、入力チェックなど、Web開発に必要な基本的な技術を実践しています。
+HTTP通信、REST API、データベース操作、入力チェックに加え、自動テスト、CI、デプロイなど、Webアプリケーションの実装から品質管理・公開までの一連の開発工程を実践しています。
+
 
 
 ## 開発フロー
@@ -232,11 +283,12 @@ HTTP通信、REST API、データベース操作、入力チェックなど、We
 
 新しい機能の追加や修正は、mainブランチから作成した作業ブランチで行います。
 
+
 ### 2. ローカルでの動作確認
 
 変更後は、次のコマンドで自動テストとビルドを実行します。
 
-- `npm test`：Todoタイトルの入力チェックを検証
+- `npm test`：単体テストおよびAPI結合テストを実行
 - `npm run build`：Viteのビルドを確認
 
 ### 3. Pull Requestの作成
@@ -245,12 +297,17 @@ HTTP通信、REST API、データベース操作、入力チェックなど、We
 
 ### 4. CIによる自動チェック
 
-GitHub Actionsでは、次の処理を自動実行します。
+GitHub Actionsを使用し、mainブランチへのpush時、
+およびmainブランチを対象とするPull Requestの作成・更新時に、
+以下の処理を自動実行します。
 
 - JavaScriptの構文チェック
-- npm ciによる依存パッケージのインストール
-- npm testによる自動テスト
-- npm run buildによるビルド
+- `npm ci` による依存パッケージのインストール
+- `npm test` による自動テスト
+- `npm run build` による本番用ビルド
+
+ローカル環境およびGitHub Actions上で、
+全34件のテストとビルドの成功を確認しています。
 
 ### 5. mainへのマージ
 
