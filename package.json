@@ -2,7 +2,6 @@
   "name": "todo-app",
   "version": "1.0.0",
   "description": "JavaScript・Node.js・SQLiteを使用して作成したTodo管理Webアプリです。",
-  "main": "db-test.js",
   "scripts": {
     "test": "node --test",
     "start": "node server.js",

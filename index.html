@@ -1,28 +1,30 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <title>Todo App</title>
+  <head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
 
-  <link rel="stylesheet" href="style.css">
+    <!-- スタイルシートの読み込み -->
+    <link rel="stylesheet" href="style.css">
 
-</head>
+    <!-- JavaScriptの読み込み -->
+    <script type="module" src="script.js"></script>
+  </head>
 
-<body>
-　
-
-  <input id="todo-input"
-    type="text" 
-    placeholder="Todoを入力"
+  <body>
+    <!-- Todo入力欄・追加ボタン -->
+    <input
+      id="todo-input"
+      type="text"
+      placeholder="Todoを入力"
     >
 
-  <button id="add-button">追加</button>
+    <button id="add-button">追加</button>
 
-  <p id="todo-error" role="alert"></p>
+    <!-- エラーメッセージ表示領域 -->
+    <p id="todo-error" role="alert"></p>
 
-  <ul id="todo-list"></ul>
-
-<script type="module" src="script.js"></script>
-
-</body>
+    <!-- Todo一覧表示領域 -->
+    <ul id="todo-list"></ul>
+  </body>
 </html>

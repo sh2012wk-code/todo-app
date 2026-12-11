@@ -1,5 +1,17 @@
 @charset "UTF-8";
 
+/**
+ * Todoアプリのスタイル定義
+ *
+ * 画面レイアウト、入力欄、ボタン、Todo一覧、
+ * 完了状態の表示、レスポンシブデザインを担当する。
+ */
+
+
+/* ========================================
+   ページ全体のレイアウト
+   ======================================== */
+
 body {
   max-width: 600px;
   margin: 0 auto;
@@ -7,14 +19,26 @@ body {
   box-sizing: border-box;
 }
 
+
+/* ========================================
+   エラーメッセージ
+   ======================================== */
+
+/* 初期状態ではエラーメッセージを非表示にする */
 #todo-error {
   color: red;
   display: none;
 }
 
+/* is-visibleクラスが付与された場合に表示する */
 #todo-error.is-visible {
   display: block;
 }
+
+
+/* ========================================
+   編集ボタン
+   ======================================== */
 
 .edit-button {
   background-color: #f59e0b;
@@ -25,6 +49,7 @@ body {
   cursor: pointer;
   transition: background-color 0.2s ease;
 
+  /* ボタンを右側に配置し、縮小を防ぐ */
   margin-left: auto;
   flex-shrink: 0;
 }
@@ -32,6 +57,11 @@ body {
 .edit-button:hover {
   background-color: #d97706;
 }
+
+
+/* ========================================
+   削除ボタン
+   ======================================== */
 
 .delete-button {
   background-color: #ef4444;
@@ -48,6 +78,11 @@ body {
   background-color: #dc2626;
 }
 
+
+/* ========================================
+   追加ボタン
+   ======================================== */
+
 #add-button {
   background-color: #2a6af4;
   color: white;
@@ -62,13 +97,18 @@ body {
   background-color: #309ac8;
 }
 
-/* Todo一覧全体 */
+
+/* ========================================
+   Todo一覧
+   ======================================== */
+
+/* リストのマーカーと左側の余白を取り除く */
 #todo-list {
   list-style: none;
   padding-left: 0;
 }
 
-/* Todo一覧の各項目 */
+/* Todoの各項目をFlexboxで横並びに配置する */
 #todo-list li {
   background-color: #f9fafb;
   border: 1px solid #d1d5db;
@@ -81,11 +121,17 @@ body {
   gap: 8px;
 }
 
+/* タイトルが長い場合でも項目内に収まるようにする */
 .todo-title {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+
+/* ========================================
+   Todo入力欄
+   ======================================== */
 
 #todo-input {
   display: block;
@@ -94,24 +140,36 @@ body {
   padding: 10px;
   margin-bottom: 10px;
 }
+
+/* フォーカス中の入力欄を視覚的に強調する */
 #todo-input:focus {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
 
-  .todo-title.is-completed {
-    text-decoration: line-through;
-    color: #9ca3af;
-  }
+/* ========================================
+   Todo完了状態
+   ======================================== */
 
-/* 画面幅が480px以下の場合 */
+/* 完了済みのタイトルに取り消し線を表示する */
+.todo-title.is-completed {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+
+/* ========================================
+   レスポンシブデザイン
+   ======================================== */
+
+/* ビューポート幅が480px以下の場合に適用する */
 @media (max-width: 480px) {
-
   #todo-list li {
     flex-wrap: wrap;
   }
 
+  /* タイトルを折り返して表示する */
   .todo-title {
     flex-basis: 100%;
   }
@@ -119,13 +177,16 @@ body {
   .edit-button {
     margin-left: 0;
   }
+
+  /* タッチ操作を考慮してボタンのサイズを確保する */
   .edit-button,
   .delete-button {
     flex: 0 0 auto;
     min-height: 44px;
     padding: 8px 14px;
   }
-    .delete-button {
+
+  .delete-button {
     margin-left: auto;
   }
 }

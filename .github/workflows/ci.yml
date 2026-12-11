@@ -1,11 +1,25 @@
+# Todoアプリの継続的インテグレーション（CI）
+#
+# ソースコードの構文チェック、依存パッケージのインストール、
+# 自動テスト、本番用ビルドを実行する。
 
 name: Todo CI
 
+# ========================================
+# ワークフローの実行条件
+# ========================================
+
+# mainへのpush、またはmainを対象としたPull Requestで実行する
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+
+# ========================================
+# ジョブの定義
+# ========================================
 
 jobs:
   syntax-check:
@@ -20,6 +34,7 @@ jobs:
         with:
           node-version: '26'
 
+      # JavaScriptファイルに構文エラーがないことを確認する
       - name: JavaScriptの構文チェック
         run: |
           node --check script.js
@@ -29,13 +44,15 @@ jobs:
           node --check todoValidation.js
           node --check appServer.js
           node --check todoApi.test.js
-      
+
+      # lockファイルに基づいて依存パッケージをインストールする
       - name: 依存パッケージをインストール
         run: npm ci
 
+      # 実装済みの自動テストを実行する
       - name: 自動テストを実行
         run: npm test
-        
+
+      # 本番用のビルドが正常に完了することを確認する
       - name: Viteをビルド
         run: npm run build
-
