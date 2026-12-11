@@ -1,4 +1,14 @@
-// DBの操作
+/**
+ * Todoのデータベース操作
+ *
+ * SQLiteに対するデータの取得・登録・更新・削除を担当する。
+ * プレースホルダーを使用し、SQL文と入力値を分離する。
+ */
+
+
+// ========================================
+// Todo一覧取得（SELECT）
+// ========================================
 
 function getAllTodos(db) {
   const statement = db.prepare(
@@ -8,7 +18,11 @@ function getAllTodos(db) {
   return statement.all();
 }
 
-// TodoをDBに追加する
+
+// ========================================
+// Todo新規登録（INSERT）
+// ========================================
+
 function insertTodo(db, title) {
   const statement = db.prepare(
     "INSERT INTO todos (title) VALUES (?)"
@@ -16,10 +30,15 @@ function insertTodo(db, title) {
 
   const result = statement.run(title);
 
+  // 登録時に生成されたIDを返す
   return result.lastInsertRowid;
 }
 
-// TodoをDBで更新する
+
+// ========================================
+// Todoタイトル更新（UPDATE）
+// ========================================
+
 function updateTodoInDb(db, id, title) {
   const statement = db.prepare(
     "UPDATE todos SET title = ? WHERE id = ?"
@@ -27,10 +46,15 @@ function updateTodoInDb(db, id, title) {
 
   const result = statement.run(title, id);
 
+  // 更新されたレコードの件数を返す
   return result.changes;
 }
 
-// TodoをDBから削除する
+
+// ========================================
+// Todo削除（DELETE）
+// ========================================
+
 function deleteTodoFromDb(db, id) {
   const statement = db.prepare(
     "DELETE FROM todos WHERE id = ?"
@@ -38,19 +62,31 @@ function deleteTodoFromDb(db, id) {
 
   const result = statement.run(id);
 
+  // 削除されたレコードの件数を返す
   return result.changes;
 }
 
-// Todoの完了状態を更新する
+
+// ========================================
+// Todo完了状態更新（UPDATE）
+// ========================================
+
 function updateTodoCompletedInDb(db, id, completed) {
   const statement = db.prepare(
     "UPDATE todos SET completed = ? WHERE id = ?"
   );
 
+  // boolean型の完了状態をSQLiteで管理する0または1に変換する
   const result = statement.run(completed ? 1 : 0, id);
 
+  // 更新されたレコードの件数を返す
   return result.changes;
 }
+
+
+// ========================================
+// モジュールの公開
+// ========================================
 
 module.exports = {
   getAllTodos,
