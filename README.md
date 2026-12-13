@@ -1,159 +1,175 @@
 # Todo App
 
-JavaScript・Node.js・SQLiteを使用して作成したTodo管理Webアプリです。
+JavaScript・Node.js・SQLiteを使用したTodo管理Webアプリケーションです。
 
-フロントエンドからFetch APIでサーバーにHTTPリクエストを送信し、SQLiteでTodoデータを管理。
+Todoの登録・一覧表示・編集・削除・完了状態の切り替えに対応しています。
 
-Todoの追加・一覧表示・編集・削除・完了状態の切り替えに対応。
+## 開発目的
+
+Webアプリケーションの基本的な仕組みを理解することを目的として制作しました。
+
+特に、ブラウザからのHTTPリクエスト、APIによる処理、データベース操作、レスポンスの返却、画面への反映という一連の流れの理解を重視しています。
+
+また、自動テスト・CI・デプロイを導入し、実装から品質管理、公開環境での動作確認までの開発工程を実践しました。
 
 ## 主な機能
 
-- Todoの一覧表示
-- Todoの新規追加
-- Todoのタイトル編集
-- Todoの削除
-- チェックボックスによる完了・未完了の切り替え
-- 完了したTodoのタイトルに取り消し線を表示
+- Todoの一覧表示・新規登録
+- Todoのタイトル編集・削除
+- 完了・未完了状態の切り替え
+- 完了したTodoの取り消し線表示
 - 入力内容のバリデーション
 - APIエラー・通信エラーのメッセージ表示
 
 ## 使用技術
 
-### フロントエンド
-- HTML
-- CSS
-- JavaScript
-- Fetch API
-- Vite
+| 分類 | 使用技術 |
+|---|---|
+| フロントエンド | HTML / CSS / JavaScript / Fetch API |
+| フロントエンド開発環境 | Vite |
+| バックエンド | Node.js / node:http |
+| データベース | SQLite / node:sqlite |
+| テスト | node:test / node:assert/strict |
+| CI | GitHub Actions |
+| デプロイ | Railway |
+| バージョン管理 | Git / GitHub |
+| 開発環境 | Visual Studio Code / npm |
 
-### バックエンド
-- Node.js
-- Node.js標準のHTTPモジュール(node:http)
+## システム構成
 
+```mermaid
+flowchart TD
+    A["ブラウザ / HTML・CSS・JavaScript"]
+    B["HTTPサーバー / appServer.js"]
+    C["API処理 / todoHandlers.js"]
+    D["入力値検証 / todoValidation.js"]
+    E["DB操作 / todoRepository.js"]
+    F[("SQLite")]
 
-### データベース
-- SQLite
-- Node.js標準のSQLiteモジュール(node:sqlite)
-
-### 開発・バージョン管理
-- Visual Studio Code
-- npm
-- Git / GitHub
-
-### テスト・CI
-- Node.js標準のテストランナー（node:test）
-- Node.js標準のアサーションモジュール（node:assert/strict）
-- GitHub Actions
-
-## 起動方法
-
-### 必要な環境
-- Node.js（動作確認環境：v26.13.0）
-- npm（動作確認環境：11.20.0）
-
-### 1. プロジェクトを開く
-Visual Studio Codeなどのエディターで `todo-app` フォルダーを開きます。
-
-以降のコマンドは、このフォルダーのターミナルで実行します。
-
-### 2. 必要なパッケージをインストールする
-初回、または依存パッケージが変更されたときに実行します。
-
-```bash
-npm install
+    A <-->|HTTP / JSON| B
+    B <--> C
+    C <--> D
+    C <--> E
+    E <--> F
 ```
 
-### 3. APIサーバーを起動する
-```bash
-npm start
+### ディレクトリ構成（主要ファイル）
+
+```text
+todo-app/
+├── .github/workflows/
+│   └── ci.yml
+├── index.html
+├── style.css
+├── script.js
+├── server.js
+├── appServer.js
+├── todoHandlers.js
+├── todoRepository.js
+├── todoValidation.js
+├── dbInit.js
+├── dbInit.test.js
+├── todoApi.test.js
+├── todoRepository.test.js
+├── todoValidation.test.js
+├── vite.config.mjs
+├── package.json
+└── README.md
 ```
 
-APIサーバーは `http://localhost:3000` で動作します。すでに起動している場合は、再実行する必要はありません。
+## 技術的な工夫
 
-### 4. フロントエンドを起動する
-APIサーバーを起動したまま、別のターミナルで実行します。
+### 1. HTTP通信とREST APIの実装
 
-```bash
-npm run dev
-```
+Webフレームワークを使用せず、Node.js標準のHTTPモジュールを用いてAPIを構築しました。
 
-ターミナルに表示されたURL（通常は `http://localhost:5173/`）をブラウザーで開きます。
+GET・POST・PUT・PATCH・DELETEの使い分けや、HTTPステータスコード、JSONによるデータの送受信を学習しました。
 
-### 5. サーバーを停止する
-APIサーバーとViteを起動した各ターミナルで、それぞれ `Ctrl + C` を押します。
+### 2. 処理の責務分離
 
-### ビルドと動作確認
+HTTPサーバー、API処理、DB操作、入力値検証をそれぞれ独立したファイルに分離しました。
 
-公開用のファイルを生成します。
+処理の役割を明確にすることで、可読性・保守性・テストのしやすさを向上させています。
 
-```bash
-npm run build
-```
+### 3. バリデーションとエラーハンドリング
 
-生成されたファイルは `dist` フォルダーに出力されます。
+- 入力値のデータ型・空白・文字数の検証
+- 不正なJSONやIDへの対応
+- リクエストボディのサイズ制限
+- HTTPステータスコードによるエラーの分類
+- SQLプレースホルダーによるSQL文と入力値の分離
 
-ビルドした画面を手元で確認するには、次を実行します。
+正常系だけでなく、異常系の処理も考慮して実装しています。
 
-```bash
-npm run preview
-```
+### 4. 開発環境と本番環境の分離
 
-APIサーバーも起動した状態で、表示されたURL（通常は `http://localhost:4173/`）を開きます。プレビューはローカルでの確認用です。
+開発環境ではViteのプロキシ機能を使用し、APIリクエストをNode.jsへ転送します。
 
-## 開発・デプロイ構成
+本番環境では、Viteでビルドした静的ファイルとAPIをNode.jsの単一サーバーから提供します。
 
-### 開発環境と本番環境の違い
+APIの接続先を相対URLに統一し、環境ごとの接続先の書き換えを不要にしました。
 
-開発時はViteの開発サーバーを使用し、APIリクエストをプロキシ機能によってNode.jsへ転送します。
+### 5. データの永続化とDB初期化
 
-本番環境では、Viteでビルドした `dist/` 内のHTML・CSS・JavaScriptをNode.jsから配信します。
+Railwayへのデプロイ時にはVolumeを利用し、再デプロイ後もSQLiteのデータが保持される構成を実装しました。
 
-この構成により、開発時はViteによる開発効率の向上を図り、本番環境ではNode.jsの単一サーバーでフロントエンドとAPIを提供できるようにしました。
+初回デプロイ時に発生したテーブル未作成エラーに対しては、サーバー起動時に必要なテーブルを自動作成する処理を追加しました。
 
-また、APIの接続先を `/api/todos` という相対URLに統一することで、開発環境と本番環境で接続先を書き換える必要がない構成にしています。
+## テスト・品質管理
 
-### SQLiteの永続化
+Node.js標準のテストランナーとアサーションモジュールを使用し、単体テストおよびAPI結合テストを実装しています。
 
-Railwayでは、再デプロイ後もTodoデータを保持するため、Volumeを `/data` にマウントし、SQLiteのデータベースを `/data/todos.db` に保存しています。
+| テスト対象 | 件数 |
+|---|---:|
+| 入力バリデーション | 5 |
+| DB初期化 | 2 |
+| Repository・CRUD処理 | 10 |
+| API結合テスト | 17 |
+| **合計** | **34** |
 
-また、初回デプロイ時に `no such table: todos` というエラーが発生したため、Node.js起動時に `CREATE TABLE IF NOT EXISTS` を実行し、必要なテーブルを自動作成する仕組みを追加しました。
+SQLiteのインメモリDBを使用することで、アプリケーションの実データに影響を与えないテスト環境を構築しています。
 
-### Railwayでの動作確認
+### CI・開発フロー
 
-以下の項目について、正常動作を確認しました。
+GitHub Actionsにより、mainへのpush時およびPull Requestの作成・更新時に、以下の処理を自動実行します。
 
-- Node.jsからHTML・CSS・JavaScriptを配信
-- Todoの取得・追加・編集・完了切り替え・削除
+- JavaScriptの構文チェック
+- 依存パッケージのインストール
+- 自動テスト
+- Viteによる本番用ビルド
+
+作業ブランチの作成からPull Request、CIの成功確認、mainへのマージという開発フローを採用しています。
+
+全34件の自動テストおよびビルドの成功を確認済みです。
+
+なお、現在はブランチ保護ルールによる強制ではなく、CIの成功を手動で確認してマージしています。
+
+## デプロイ実績
+
+Railwayへのデプロイを実施し、以下の動作を確認しました。
+
+- フロントエンドの配信
+- API通信・CRUD処理
 - SQLiteへのデータ保存
-- 再デプロイ後のTodoデータ保持
-- GitHub Actionsによる構文チェック・自動テスト・ビルド
+- 再デプロイ後のデータ保持
 
-※ Railwayは学習・動作確認のために使用しており、現在は稼働を停止しています。
+現在は学習・動作確認を終え、Railway上での稼働を停止しています。
 
 ## API仕様
 
-APIサーバーのベースURL：`http://localhost:3000`
-
-| HTTPメソッド | エンドポイント | 内容 | 正常時のステータス |
+| メソッド | エンドポイント | 処理内容 | 正常時 |
 |---|---|---|---|
-| GET | `/api/todos` | Todo一覧を取得 | 200 OK |
-| POST | `/api/todos` | Todoを新規登録 | 201 Created |
-| PUT | `/api/todos/:id` | Todoのタイトルを更新 | 200 OK |
-| PATCH | `/api/todos/:id/completed` | 完了状態を更新 | 200 OK |
-| DELETE | `/api/todos/:id` | Todoを削除 | 204 No Content |
-
-`:id` には操作対象のTodoのIDを指定します。
-
+| GET | `/api/todos` | Todo一覧取得 | 200 |
+| POST | `/api/todos` | Todo新規登録 | 201 |
+| PUT | `/api/todos/:id` | タイトル更新 | 200 |
+| PATCH | `/api/todos/:id/completed` | 完了状態更新 | 200 |
+| DELETE | `/api/todos/:id` | Todo削除 | 204 |
 
 ### リクエスト・レスポンス例
 
-#### Todoの新規登録（POST）
-
-**エンドポイント**
-
 `POST /api/todos`
 
-**リクエストボディ**
+リクエスト：
 
 ```json
 {
@@ -161,7 +177,7 @@ APIサーバーのベースURL：`http://localhost:3000`
 }
 ```
 
-**レスポンス（201 Created）**
+レスポンス（201 Created）：
 
 ```json
 {
@@ -170,147 +186,68 @@ APIサーバーのベースURL：`http://localhost:3000`
 }
 ```
 
-`id` はデータベースによって自動的に割り当てられます。
-
-
 ### エラーレスポンス
-
-APIでエラーが発生した場合、HTTPステータスコードとエラーメッセージを返します。
 
 | ステータス | 内容 |
 |---|---|
-| 400 Bad Request | JSONの形式が不正、または入力値が不正 |
-| 404 Not Found | 指定したTodoまたはエンドポイントが存在しない |
-| 413 Payload Too Large | リクエストボディがサイズ上限を超えた |
-| 500 Internal Server Error | データベース操作などで内部エラーが発生した |
+| 400 Bad Request | 入力値・JSON形式の不正 |
+| 404 Not Found | 指定したTodoやAPIが存在しない |
+| 413 Payload Too Large | リクエストサイズの上限超過 |
+| 500 Internal Server Error | サーバー内部エラー |
 
-#### エラーレスポンスの例
+タイトルの文字数は1〜50文字、リクエストボディのサイズ上限は10KiBとしています。
 
-不正なJSONを送信した場合（400）：
+## セットアップ
 
-```json
-{
-  "error": "Invalid JSON"
-}
+### 動作確認環境
+
+- Node.js：v26.13.0
+- npm：11.20.0
+
+### 1. リポジトリの取得
+
+```bash
+git clone https://github.com/sh2012wk-code/todo-app.git
+cd todo-app
+npm ci
 ```
 
-存在しないTodoを指定した場合（404）：
+### 2. APIサーバーの起動
 
-```json
-{
-  "error": "Todo not found"
-}
+```bash
+npm start
 ```
 
-リクエストボディがサイズ上限を超えた場合（413）：
+### 3. フロントエンドの起動
 
-```json
-{
-  "error": "Request body too large"
-}
+別のターミナルで実行します。
+
+```bash
+npm run dev
 ```
 
-データベース操作で内部エラーが発生した場合（500）：
+ブラウザで `http://localhost:5173/` を開きます。
 
-```json
-{
-  "error": "Internal server error"
-}
-```
-
-リクエストボディのサイズ上限は10KiB（10,240バイト）です。
-
-Todoのタイトルは1〜50文字で指定します。
-
-
-## テスト
-
-Node.js標準のテストランナー（node:test）と
-アサーションライブラリ（node:assert/strict）を使用し、
-単体テストおよびAPI結合テストを実装しています。
-
-### テスト構成
-
-| テストファイル | 検証内容 | 件数 |
-|---|---|---:|
-| todoValidation.test.js | 入力バリデーション | 5 |
-| dbInit.test.js | DB初期化処理 | 2 |
-| todoRepository.test.js | DB操作・CRUD処理 | 10 |
-| todoApi.test.js | HTTPサーバー・APIの正常系および異常系 | 17 |
-| 合計 | | 34 |
-
-### テスト環境
-
-- SQLiteのインメモリDBを使用
-- テストごとに独立したDBを生成
-- API結合テストではテスト専用HTTPサーバーを起動
-- DB初期化・サーバー起動・終了処理・初期データ登録を共通化
-- finallyによるリソースの解放
-
-実際のアプリケーションで使用するDBに影響を与えず、
-テストを実行できる構成としています。
-
-### テスト実行方法
-
-全テストを実行する場合：
+### 4. テスト・ビルド
 
 ```bash
 npm test
+npm run build
 ```
 
-API結合テストのみを実行する場合：
+### 5. 本番相当環境での確認
+
+ビルド後、Viteと既存のAPIサーバーを停止し、Node.jsサーバーを起動します。
 
 ```bash
-node --test todoApi.test.js
+npm start
 ```
 
+ブラウザで `http://localhost:3000/` を開きます。
 
-## 開発目的
+## 今後の改善
 
-## 開発目的
-
-JavaScript・Node.jsを使ったWebアプリケーション開発の学習を目的として制作しました。
-
-HTTP通信、REST API、データベース操作、入力チェックに加え、自動テスト、CI、デプロイなど、Webアプリケーションの実装から品質管理・公開までの一連の開発工程を実践しています。
-
-
-
-## 開発フロー
-
-このプロジェクトでは、GitHubのPull RequestとGitHub Actionsを使用して開発を進めます。
-
-### 1. 作業ブランチの作成
-
-新しい機能の追加や修正は、mainブランチから作成した作業ブランチで行います。
-
-
-### 2. ローカルでの動作確認
-
-変更後は、次のコマンドで自動テストとビルドを実行します。
-
-- `npm test`：単体テストおよびAPI結合テストを実行
-- `npm run build`：Viteのビルドを確認
-
-### 3. Pull Requestの作成
-
-変更内容をコミットしてGitHubにpushし、mainブランチに向けたPull Requestを作成します。
-
-### 4. CIによる自動チェック
-
-GitHub Actionsを使用し、mainブランチへのpush時、
-およびmainブランチを対象とするPull Requestの作成・更新時に、
-以下の処理を自動実行します。
-
-- JavaScriptの構文チェック
-- `npm ci` による依存パッケージのインストール
-- `npm test` による自動テスト
-- `npm run build` による本番用ビルド
-
-ローカル環境およびGitHub Actions上で、
-全34件のテストとビルドの成功を確認しています。
-
-### 5. mainへのマージ
-
-CIがすべて成功したことを確認してから、Pull Requestをmainにマージします。
-
-※ 現在のブランチ保護ルールは強制されていないため、CIの成功確認は手動で行います。
+- TypeScriptへの移行
+- フロントエンドのテスト拡充
+- コード構成の継続的な改善
+- UI・UXの改善
