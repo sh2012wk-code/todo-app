@@ -163,30 +163,47 @@ body {
    レスポンシブデザイン
    ======================================== */
 
+
 /* ビューポート幅が480px以下の場合に適用する */
 @media (max-width: 480px) {
+
+  /* Todo項目を4列・2行のグリッドで配置する */
   #todo-list li {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
   }
 
-  /* タイトルを折り返して表示する */
+  /* チェックボックスを1行目の左側に配置する */
+  .todo-checkbox {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  /* タイトルを1行目の残りの領域に配置する */
   .todo-title {
-    flex-basis: 100%;
+    grid-row: 1;
+    grid-column: 2 / -1;
   }
 
+  /* 編集ボタンを2行目の3列目に配置する */
   .edit-button {
+    grid-row: 2;
+    grid-column: 3;
     margin-left: 0;
   }
 
-  /* タッチ操作を考慮してボタンのサイズを確保する */
-  .edit-button,
+  /* 削除ボタンを2行目の4列目に配置する */
   .delete-button {
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 8px 14px;
+    grid-row: 2;
+    grid-column: 4;
   }
 
+  /* ボタンのサイズをコンパクトに調整する */
+  .edit-button,
   .delete-button {
-    margin-left: auto;
+    min-height: 32px;
+    padding: 5px 10px;
   }
 }
+
